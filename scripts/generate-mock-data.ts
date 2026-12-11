@@ -5,10 +5,12 @@ import { writeFile } from "fs/promises";
 const genMockData = (totalCount: number = 30) => {
   const output = [] as Product[];
   for (let count = 1; count <= totalCount; count++) {
-    const productName = faker.commerce.product();
+    let productName = faker.commerce.product();
+    if (count % 2 != 0) productName = `Fail ${productName}`;
     output.push({
-      id: faker.string.uuid({ version: 7 }),
+      id: `${count}`,
       slug: productName
+        .toLocaleLowerCase()
         .split(" ")
         .map((w) => w.toLocaleLowerCase())
         .join("-"),
@@ -33,7 +35,7 @@ const run = async () => {
   try {
     const data = genMockData();
     const content = `
-      const productsMockData = ${JSON.stringify(data)}
+      export const productsMockData = ${JSON.stringify(data)}
     `;
     await writeFile("./src/mock/products.ts", content);
     console.log("---- Success: Mock Data Generated ----");

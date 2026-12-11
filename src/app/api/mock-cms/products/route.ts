@@ -6,22 +6,50 @@ export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const sp = Object.fromEntries(url.searchParams.entries()) as {
     page: string;
-    limit: string;
+    size: string;
+    itemPerPage: string;
     locale: string;
   };
+
   if (!sp.locale)
     return Response.json(
-      { data: null, error: { message: "Unsupported language" } },
+      { data: null, error: { message: "Unsupported locale" } },
       { status: 404 },
     );
   if (!ALLOWED_LOCALES.includes(sp.locale))
     return Response.json(
-      { data: null, error: { message: "Unsupported language" } },
+      { data: null, error: { message: "Unsupported locale" } },
       { status: 404 },
     );
+
   let res = productsMockData;
+
+  const itemPerPage = parseInt(sp.itemPerPage ?? "15");
+  const total = res.length;
+  const size = parseInt(sp.size ?? "30");
+  const page = parseInt(sp.page ?? "1");
+
+  const totalPage = Math.floor(total / itemPerPage);
+  const start = (page - 1) * itemPerPage;
+
+  res = productsMockData.slice(start, itemPerPage * page);
+
+  const hasNextPage = page < totalPage;
+  const hasPrevPage = page > 1;
+
   return Response.json({
-    data: productsMockData,
+    data: {
+      products: res,
+      pagination: {
+        totalPage,
+        page,
+        size,
+        nextPage: hasNextPage ? page + 1 : null,
+        prevPage: hasPrevPage ? page - 1 : null,
+        hasNextPage,
+        hasPrevPage,
+      },
+    },
     error: null,
     meta: { total: res.length },
   });

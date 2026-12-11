@@ -1,0 +1,124 @@
+"use client";
+
+import { BASE_API_URL } from "@/api";
+import { APIErrorResponse, Product } from "@/types";
+import { formatPrice } from "@/utils";
+import { cn } from "cn";
+import { ArrowLeft, AstroidIcon } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
+
+export function ProductDetails({ product }: { product: Product }) {
+  const { locale, slug } = useParams();
+
+  const {
+    name,
+    price,
+    image: { alt, height, url, width },
+  } = product;
+
+  return (
+    <div className="w-2xl">
+      <Link className="flex items-center gap-1.5" href={`/${locale}/products`}>
+        <ArrowLeft className="size-4" /> Back to list
+      </Link>
+      <div className="border border-dashed border-gray-600 p-4 rounded-md mt-2">
+        <div className="flex gap-4">
+          <Image
+            loading="eager"
+            src={url}
+            alt={alt}
+            width={width}
+            height={height}
+          />
+          <div className="flex flex-col gap-1">
+            <div className="flex items-end gap-2">
+              <h1 className="text-4xl font-semibold">{product.name}</h1>
+              <p
+                className="text-lg font-light text-gray-400"
+                title={`Category: ${product.category}`}
+              >
+                ({product.category})
+              </p>
+            </div>
+            <code className="text-lg text-mauve-500">
+              {formatPrice(parseFloat(price))}
+            </code>
+            <Summarize slug={slug as string} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Summarize({ slug }: { slug: string }) {
+  const [err, setErr] = useState("");
+  const [summary, setSummary] = useState("");
+  const [streamStatus, setStreamStatus] = useState<
+    "idle" | "streaming" | "error"
+  >("idle");
+
+  const onPostSummary = async () => {
+    setSummary("");
+    setStreamStatus("streaming");
+
+    try {
+      const res = await fetch(`${BASE_API_URL}/summarize`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug }),
+      });
+      if (!res.ok) {
+        const errorJson = await (res.json() as Promise<APIErrorResponse>);
+        throw new Error(errorJson.error.message);
+      }
+      const body = res.body;
+      if (!body) throw new Error("Streaming not supported");
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        setSummary((prev) => prev + chunk);
+      }
+      setStreamStatus("idle");
+    } catch (err) {
+      setErr(err instanceof Error ? err.message : "Something went wrong");
+      setStreamStatus("error");
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <button
+        onClick={onPostSummary}
+        disabled={streamStatus === "streaming"}
+        className={cn(
+          "mt-2 flex text-sm items-center gap-1.5 self-start text-gray-600 ring ring-gray-600 py-1 px-3",
+          "hover:bg-gray-200 hover:text-gray-700 active:scale-90 transition-all",
+          "disabled:bg-gray-200 disabled:cursor-not-allowed",
+        )}
+      >
+        <AstroidIcon
+          className={cn("size-3", {
+            "animate-spin": streamStatus === "streaming",
+          })}
+        />
+        {streamStatus === "streaming" ? "Summarizing..." : "Summarize"}
+      </button>
+      <div className="w-full mt-1">
+        {streamStatus === "error" ? (
+          <code className="block size-full bg-red-100 ring ring-red-500 text-center text-sm py-2">
+            {err}
+          </code>
+        ) : (
+          <p>{summary}</p>
+        )}
+      </div>
+    </div>
+  );
+}
