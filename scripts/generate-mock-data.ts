@@ -5,7 +5,7 @@ import { writeFile } from "fs/promises";
 const genMockData = (totalCount: number = 30) => {
   const output = [] as Product[];
   for (let count = 1; count <= totalCount; count++) {
-    let productName = faker.commerce.product();
+    let productName = faker.commerce.productName();
     if (count % 2 != 0) productName = `Fail ${productName}`;
     output.push({
       id: `${count}`,

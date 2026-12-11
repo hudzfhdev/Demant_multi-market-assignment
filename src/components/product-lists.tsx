@@ -14,7 +14,7 @@ export function ProductList({ products }: { products: Product[] }) {
     <div className="grid grid-cols-[repeat(3,300px)] grid-flow-row gap-3">
       {products.map((d) => {
         return (
-          <div className="h-72 ring ring-gray-300" key={d.id}>
+          <div className="h-87 ring ring-gray-300" key={d.id}>
             <Image
               className="m-auto py-4"
               src={d.image.url}
@@ -22,12 +22,10 @@ export function ProductList({ products }: { products: Product[] }) {
               height={d.image.height}
               width={d.image.width}
               loading="eager"
-              style={{ width: d.image.width, height: d.image.height }}
             />
             <div className="p-4 flex flex-col border-dashed border-t border-t-gray-400">
               <div className="flex gap-2 items-center">
                 <h1 className="text-lg font-semibold">{d.name}</h1>
-                <Chip>{d.category}</Chip>
                 <Link
                   className="ml-auto hover:text-gray-400 transition-colors"
                   href={`${path}/${d.slug}`}
@@ -35,9 +33,12 @@ export function ProductList({ products }: { products: Product[] }) {
                   <EyeIcon className="size-5" />
                 </Link>
               </div>
-              <code className="text-gray-500 mt-1">
-                {formatPrice(parseFloat(d.price))}
-              </code>
+              <div className="mt-2 flex items-center justify-between">
+                <code className="text-gray-500">
+                  {formatPrice(parseFloat(d.price))}
+                </code>
+                <Chip>{d.category}</Chip>
+              </div>
               {/* <p className="mt-3 pt-2 border-dashed border-t">{d.summary}</p> */}
             </div>
           </div>

@@ -36,7 +36,7 @@ export function ProductDetails({ product }: { product: Product }) {
           />
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-4xl font-semibold">{product.name}</h1>
+              <h1 className="text-2xl font-semibold">{product.name}</h1>
               <Chip title={`Category: ${product.category}`}>
                 {product.category}
               </Chip>
