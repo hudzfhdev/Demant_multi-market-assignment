@@ -4,17 +4,12 @@ import { BASE_API_URL } from "@/api";
 import { APIErrorResponse, Product } from "@/types";
 import { formatPrice } from "@/utils";
 import { cn } from "cn";
-import {
-  ArrowLeft,
-  AstroidIcon,
-  BanIcon,
-  RotateCcw,
-  RotateCcwIcon,
-} from "lucide-react";
+import { ArrowLeft, AstroidIcon, BanIcon, RotateCcwIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useRef, useState } from "react";
+import { Chip } from "./chip";
 
 export function ProductDetails({ product }: { product: Product }) {
   const { locale, slug } = useParams();
@@ -37,16 +32,14 @@ export function ProductDetails({ product }: { product: Product }) {
             alt={alt}
             width={width}
             height={height}
+            style={{ width, height }}
           />
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <h1 className="text-4xl font-semibold">{product.name}</h1>
-              <div
-                className="font-light text-sm text-cyan-600 ring ring-text-cyan-600 px-2 rounded-md"
-                title={`Category: ${product.category}`}
-              >
+              <Chip title={`Category: ${product.category}`}>
                 {product.category}
-              </div>
+              </Chip>
             </div>
             <code className="text-lg text-mauve-500">
               {formatPrice(parseFloat(price))}
@@ -102,7 +95,7 @@ function Summarize({ slug }: { slug: string }) {
 
       setStreamStatus("idle");
     } catch (err) {
-      if (err.name === "AbortError") {
+      if ((err as Error).name === "AbortError") {
         setErr("Summarization was interrupted.");
         setStreamStatus("error.aborted");
       } else {

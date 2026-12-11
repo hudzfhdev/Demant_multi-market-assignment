@@ -9,6 +9,7 @@ export async function GET(req: NextRequest) {
     size: string;
     itemPerPage: string;
     locale: string;
+    category: string;
   };
 
   if (!sp.locale)
@@ -23,6 +24,9 @@ export async function GET(req: NextRequest) {
     );
 
   let res = productsMockData;
+  if (sp.category) {
+    res = res.filter((o) => o.category === sp.category);
+  }
 
   const itemPerPage = parseInt(sp.itemPerPage ?? "15");
   const total = res.length;
@@ -32,7 +36,7 @@ export async function GET(req: NextRequest) {
   const totalPage = Math.floor(total / itemPerPage);
   const start = (page - 1) * itemPerPage;
 
-  res = productsMockData.slice(start, itemPerPage * page);
+  res = res.slice(start, itemPerPage * page);
 
   const hasNextPage = page < totalPage;
   const hasPrevPage = page > 1;

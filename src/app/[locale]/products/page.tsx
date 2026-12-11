@@ -1,5 +1,9 @@
-import { getProducts } from "@/api";
-import { ProductList } from "@/components/product-lists";
+import { getProductCategories, getProducts } from "@/api";
+import {
+  ProductList,
+  SimpleProductPagination,
+} from "@/components/product-lists";
+import { SelectCategories } from "@/components/select-categories";
 import { ALLOWED_LOCALES } from "@/constant";
 import { Instant } from "next";
 import Link from "next/link";
@@ -18,8 +22,15 @@ export default async function Page(props: PageProps<"/[locale]/products">) {
   const sp = await props.searchParams;
   const page = (sp?.page ?? "1") as string;
   const result = await getProducts({
-    searchParams: { locale, page, itemsPerPage: 15, size: 30 },
+    searchParams: {
+      locale,
+      page,
+      category: sp?.category ?? "",
+      itemsPerPage: 15,
+      size: 30,
+    },
   });
+  const categories = getProductCategories({ searchParams: { locale } });
 
   const { hasNextPage, hasPrevPage, nextPage, prevPage } =
     result.data.pagination;
@@ -29,39 +40,21 @@ export default async function Page(props: PageProps<"/[locale]/products">) {
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-5">
+      <div>
+        <SelectCategories deferData={categories} />
+      </div>
       <Suspense fallback={<div>load products...</div>}>
         <ProductList products={result.data.products} />
       </Suspense>
-      <div className="flex gap-2">
-        {hasPrevPage && prevPage != null ? (
-          <Link
-            href={`/${locale}/products?${new URLSearchParams({ page: prevPage.toString() })}`}
-          >
-            Prev
-          </Link>
-        ) : (
-          <button disabled className="text-gray-400">
-            Prev
-          </button>
-        )}
-        <input
-          className="w-8 text-center rounded ring ring-gray-300"
-          disabled
-          value={page}
-        />
-        {hasNextPage && nextPage != null ? (
-          <Link
-            href={`/${locale}/products?${new URLSearchParams(Object.fromEntries(Object.entries({ page: nextPage.toString() })))}`}
-          >
-            Next
-          </Link>
-        ) : (
-          <button disabled className="text-gray-400">
-            Next
-          </button>
-        )}
-      </div>
-    </>
+      <SimpleProductPagination
+        hasNextPage={hasNextPage}
+        hasPrevPage={hasPrevPage}
+        prevPage={prevPage}
+        nextPage={nextPage}
+        locale={locale}
+        currentPage={page}
+      />
+    </div>
   );
 }

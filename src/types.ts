@@ -21,7 +21,7 @@ type APIResponse<T> = {
   error: null;
 };
 
-export type APIErrorResponse<E = any> = {
+export type APIErrorResponse = {
   data: null;
   error: { type: "NOT_FOUND" | "INTERNAL"; message: string };
 };
@@ -40,3 +40,5 @@ export type GetProductsResponse = APIResponse<{
 }>;
 
 export type GetProductBySlugResponse = APIResponse<Product>;
+
+export type GetProductCategories = APIResponse<string[]> | APIErrorResponse;
