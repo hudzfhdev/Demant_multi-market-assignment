@@ -41,8 +41,11 @@ export default async function Page(props: PageProps<"/[locale]/products">) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
+      <div className="flex justify-between items-center">
         <SelectCategories deferData={categories} />
+        <code className="text-gray-700">
+          {result.data.products.length} results
+        </code>
       </div>
       <Suspense fallback={<div>load products...</div>}>
         <ProductList products={result.data.products} />

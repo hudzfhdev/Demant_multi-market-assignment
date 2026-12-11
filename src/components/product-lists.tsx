@@ -23,14 +23,13 @@ export function ProductList({ products }: { products: Product[] }) {
               width={d.image.width}
               loading="eager"
             />
-            <div className="p-4 flex flex-col border-dashed border-t border-t-gray-400">
-              <div className="flex gap-2 items-center">
-                <h1 className="text-lg font-semibold">{d.name}</h1>
+            <div className="p-4 flex flex-col justify-center border-dashed border-t border-t-gray-400">
+              <div className="flex items-center">
                 <Link
-                  className="ml-auto hover:text-gray-400 transition-colors"
+                  className="text-lg font-semibold hover:text-gray-400 transition-colors"
                   href={`${path}/${d.slug}`}
                 >
-                  <EyeIcon className="size-5" />
+                  <h1 className="">{d.name}</h1>
                 </Link>
               </div>
               <div className="mt-2 flex items-center justify-between">

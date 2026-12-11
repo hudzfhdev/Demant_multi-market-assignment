@@ -30,11 +30,15 @@ export function SelectCategories({
           onChange={(e) => {
             const v = e.target.value;
             setValue(v);
-            const sp = new URLSearchParams(searchParams);
-            if (v === "nothing") sp.delete("category");
-            else sp.set("category", e.target.value);
-            sp.set("page", "1");
-            navigate.push(`/${locale}/products?${sp.toString()}`);
+
+            const mergedSearchParams = new URLSearchParams(searchParams);
+            if (v === "nothing") mergedSearchParams.delete("category");
+            else mergedSearchParams.set("category", v);
+            mergedSearchParams.set("page", "1");
+
+            navigate.push(
+              `/${locale}/products?${mergedSearchParams.toString()}`,
+            );
           }}
         >
           <option key="nothing" value="nothing">

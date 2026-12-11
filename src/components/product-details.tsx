@@ -129,7 +129,9 @@ function Summarize({ slug }: { slug: string }) {
                   "animate-spin": streamStatus === "streaming",
                 })}
               />
-              {streamStatus === "streaming" ? "Summarizing..." : "Summarize"}
+              {streamStatus === "streaming"
+                ? "Summarizing..."
+                : "Summarize Product"}
             </>
           )}
         </button>
