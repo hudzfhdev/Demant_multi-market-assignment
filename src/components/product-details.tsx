@@ -8,7 +8,7 @@ import { ArrowLeft, AstroidIcon, BanIcon, RotateCcwIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Chip } from "./chip";
 
 export function ProductDetails({ product }: { product: Product }) {
@@ -61,56 +61,62 @@ function Summarize({ slug }: { slug: string }) {
     "idle" | "streaming" | "error" | "error.aborted"
   >("idle");
 
-  const onPostSummary = async () => {
-    try {
-      ref.current = new AbortController();
+  const [isPending, startTransition] = useTransition();
 
-      setStreamStatus("streaming");
-      setSummary("");
+  const onPostSummary = () => {
+    setSummary("");
+    setStreamStatus("streaming");
 
-      const res = await fetch(`${BASE_API_URL}/summarize`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug }),
-        signal: ref.current.signal,
-      });
+    startTransition(async () => {
+      try {
+        ref.current = new AbortController();
 
-      if (!res.ok) {
-        const errorJson = await (res.json() as Promise<APIErrorResponse>);
-        throw new Error(errorJson.error.message);
+        const res = await fetch(`${BASE_API_URL}/summarize`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ slug }),
+          signal: ref.current.signal,
+        });
+
+        if (!res.ok) {
+          const errorJson = await (res.json() as Promise<APIErrorResponse>);
+          throw new Error(errorJson.error.message);
+        }
+
+        const body = res.body;
+        if (!body) throw new Error("Streaming not supported");
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          setSummary((prev) => prev + chunk);
+        }
+
+        setStreamStatus("idle");
+      } catch (err) {
+        if ((err as Error).name === "AbortError") {
+          setErr("Summarization was interrupted.");
+          setStreamStatus("error.aborted");
+        } else {
+          setErr(err instanceof Error ? err.message : "Something went wrong");
+          setStreamStatus("error");
+        }
       }
-
-      const body = res.body;
-      if (!body) throw new Error("Streaming not supported");
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        const chunk = decoder.decode(value, { stream: true });
-        setSummary((prev) => prev + chunk);
-      }
-
-      setStreamStatus("idle");
-    } catch (err) {
-      if ((err as Error).name === "AbortError") {
-        setErr("Summarization was interrupted.");
-        setStreamStatus("error.aborted");
-      } else {
-        setErr(err instanceof Error ? err.message : "Something went wrong");
-        setStreamStatus("error");
-      }
-    }
+    });
   };
+
+  const isStreaming = isPending || streamStatus === "streaming";
 
   return (
     <div className="space-y-3">
       <div className="flex gap-2">
         <button
           onClick={onPostSummary}
-          disabled={streamStatus === "streaming"}
+          disabled={isStreaming}
           className={cn(
             "mt-2 flex text-sm items-center gap-1.5 self-start text-gray-600 ring ring-gray-600 py-1 px-3",
             "hover:bg-gray-200 hover:text-gray-700 active:scale-90 transition-all",
@@ -126,16 +132,14 @@ function Summarize({ slug }: { slug: string }) {
             <>
               <AstroidIcon
                 className={cn("size-3", {
-                  "animate-spin": streamStatus === "streaming",
+                  "animate-spin": isStreaming,
                 })}
               />
-              {streamStatus === "streaming"
-                ? "Summarizing..."
-                : "Summarize Product"}
+              {isStreaming ? "Summarizing..." : "Summarize Product"}
             </>
           )}
         </button>
-        {streamStatus == "streaming" && (
+        {isStreaming && (
           <button
             onClick={() => {
               ref.current.abort();
