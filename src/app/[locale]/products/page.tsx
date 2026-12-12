@@ -1,12 +1,13 @@
-import { getProductCategories, getProducts } from "@/api";
+import { BASE_API_URL } from "@/api";
 import {
   ProductList,
   SimpleProductPagination,
 } from "@/components/product-lists";
 import { SelectCategories } from "@/components/select-categories";
-import { ALLOWED_LOCALES } from "@/constant";
+import { SUPPORTED_LOCALES_SET } from "@/constant";
+import { GetProductCategories, GetProductsResponse } from "@/types";
 import { Instant } from "next";
-import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -15,7 +16,7 @@ export const instant: Instant = false;
 export default async function Page(props: PageProps<"/[locale]/products">) {
   const { locale } = await props.params;
 
-  if (!ALLOWED_LOCALES.includes(locale)) {
+  if (!SUPPORTED_LOCALES_SET.has(locale)) {
     notFound();
   }
 
@@ -60,4 +61,38 @@ export default async function Page(props: PageProps<"/[locale]/products">) {
       />
     </div>
   );
+}
+
+export async function getProducts({
+  searchParams,
+}: {
+  searchParams: Record<string, any>;
+}): Promise<GetProductsResponse> {
+  "use cache";
+  cacheLife({ revalidate: 10800 /* 3 hours */ });
+  const sp = new URLSearchParams(searchParams);
+  const res = await fetch(`${BASE_API_URL}/mock-cms/products?${sp.toString()}`);
+  if (!res.ok) {
+    throw new Error("something went wrong on the server.");
+  }
+  return await res.json();
+}
+
+export async function getProductCategories({
+  searchParams = {},
+}: {
+  searchParams?: object;
+}): Promise<GetProductCategories> {
+  "use cache";
+  cacheLife({ revalidate: 10800 /* 3 hours */ });
+  const sp = new URLSearchParams(
+    Object.fromEntries(Object.entries(searchParams)),
+  );
+  const res = await fetch(
+    `${BASE_API_URL}/mock-cms/categories?${sp.toString()}`,
+  );
+  if (!res.ok) {
+    throw new Error(res.status + ": " + "something went wrong on the server.");
+  }
+  return await res.json();
 }

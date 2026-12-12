@@ -21,7 +21,7 @@ export const GET = async (
     );
   }
   const categories = new Set<string>();
-  for (const { category } of productsMockData) {
+  for (const { category } of productsMockData[searchparams.locale]) {
     if (categories.has(category)) continue;
     categories.add(category);
   }

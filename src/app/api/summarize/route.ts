@@ -4,25 +4,27 @@ import { NextRequest, NextResponse } from "next/server";
 
 const encoder = new TextEncoder();
 
-async function* makeIterator(text: string) {
-  const chunks = text.split(" ");
+async function* makeIterator(
+  chunks: string[],
+  mapChunk: (value: string) => unknown,
+) {
   for (const index in chunks) {
     const chunk = chunks[+index];
-    if (+index < chunks.length - 1) {
-      yield encoder.encode(chunk + " ");
-    } else {
-      yield encoder.encode(chunk);
-    }
-    if (+index < chunks.length - 1) await sleep(150);
+    yield mapChunk(chunk);
+    if (+index < chunks.length - 1) await sleep(50);
   }
 }
 
-export async function POST(
-  req: NextRequest,
-  ctx: RouteContext<"/api/summarize">,
-) {
-  const { slug } = await (req.json() as Promise<{ slug: string }>);
-  const product = productsMockData.find((o) => o.slug === slug);
+export async function POST(req: NextRequest) {
+  const { slug, meta } = await (req.json() as Promise<{
+    slug: string;
+    meta: { locale: string };
+  }>);
+
+  const product = productsMockData[
+    meta.locale as keyof typeof productsMockData
+  ].find((o) => o.slug === slug);
+
   if (!product) {
     return NextResponse.json(
       {
@@ -32,15 +34,25 @@ export async function POST(
       { status: 404 },
     );
   }
-  // for en locale
-  if (product.name.includes("Fail")) {
+
+  if (/gagal|fail|失败/i.test(product.name)) {
     return NextResponse.json(
       { data: null, error: { type: "INTERNAL", message: "Fail product" } },
       { status: 500 },
     );
   }
 
-  const iterator = makeIterator(product.summary);
+  let iterator: AsyncGenerator;
+  if (/en-MY|ms-MY/i.test(meta.locale)) {
+    iterator = makeIterator(product.summary.split(" "), (value) =>
+      encoder.encode(value + " "),
+    );
+  } else if (meta.locale === "zh-MY") {
+    iterator = makeIterator(product.summary.split(""), (value) =>
+      encoder.encode(value),
+    );
+  }
+
   const stream = new ReadableStream({
     async pull(controller) {
       const { value, done } = await iterator.next();

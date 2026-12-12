@@ -1,4 +1,4 @@
-import { ALLOWED_LOCALES } from "@/constant";
+import { SUPPORTED_LOCALES } from "@/constant";
 import { productsMockData } from "@/mock/products";
 import { NextRequest } from "next/server";
 
@@ -17,13 +17,13 @@ export async function GET(req: NextRequest) {
       { data: null, error: { message: "Unsupported locale" } },
       { status: 404 },
     );
-  if (!ALLOWED_LOCALES.includes(sp.locale))
+  if (!SUPPORTED_LOCALES.includes(sp.locale))
     return Response.json(
       { data: null, error: { message: "Unsupported locale" } },
       { status: 404 },
     );
 
-  let res = productsMockData;
+  let res = productsMockData[sp.locale as keyof typeof productsMockData];
   if (sp.category) {
     res = res.filter((o) => o.category === sp.category);
   }

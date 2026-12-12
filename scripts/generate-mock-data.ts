@@ -35,7 +35,7 @@ const run = async () => {
   try {
     const data = genMockData();
     const content = `
-      export const productsMockData = ${JSON.stringify(data)}
+      export const productsMockData={"en-MY":${JSON.stringify(data)},"ms-MY":[],"zh-MY":[]}
     `;
     await writeFile("./src/mock/products.ts", content);
     console.log("---- Success: Mock Data Generated ----");

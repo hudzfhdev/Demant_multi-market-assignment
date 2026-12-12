@@ -44,7 +44,7 @@ export function ProductDetails({ product }: { product: Product }) {
             <code className="text-lg text-mauve-500">
               {formatPrice(parseFloat(price))}
             </code>
-            <Summarize slug={slug as string} />
+            <Summarize slug={slug as string} locale={locale as string} />
           </div>
         </div>
       </div>
@@ -52,7 +52,7 @@ export function ProductDetails({ product }: { product: Product }) {
   );
 }
 
-function Summarize({ slug }: { slug: string }) {
+function Summarize({ slug, locale }: { locale: string; slug: string }) {
   const ref = useRef(new AbortController());
 
   const [err, setErr] = useState("");
@@ -74,7 +74,7 @@ function Summarize({ slug }: { slug: string }) {
         const res = await fetch(`${BASE_API_URL}/summarize`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ slug }),
+          body: JSON.stringify({ slug, meta: { locale } }),
           signal: ref.current.signal,
         });
 
