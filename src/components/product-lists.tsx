@@ -67,7 +67,10 @@ export function SimpleProductPagination({
   if (hasPrevPage && prevPage != null) sp.set("page", prevPage.toString());
   if (hasNextPage && nextPage != null) sp.set("page", nextPage.toString());
   return (
-    <div className="flex gap-2 justify-center">
+    <nav className="flex gap-2 justify-center" aria-labelledby="pagination">
+      <h2 className="sr-only" id="pagination">
+        Pagination
+      </h2>
       {hasPrevPage && prevPage != null ? (
         <Link href={`/${locale}/products?${sp.toString()}`}>Prev</Link>
       ) : (
@@ -79,6 +82,7 @@ export function SimpleProductPagination({
         className="w-8 text-center rounded ring ring-gray-300"
         disabled
         name="current_page"
+        aria-current="page"
         value={currentPage}
       />
       {hasNextPage && nextPage != null ? (
@@ -88,6 +92,6 @@ export function SimpleProductPagination({
           Next
         </button>
       )}
-    </div>
+    </nav>
   );
 }
