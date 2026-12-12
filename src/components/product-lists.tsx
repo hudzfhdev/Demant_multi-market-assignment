@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Chip } from "./chip";
 import { formatPrice } from "@/utils";
+import { cn } from "cn";
 
 export function ProductList({ products }: { products: Product[] }) {
   const path = usePathname();
@@ -62,36 +63,53 @@ export function SimpleProductPagination({
   hasNextPage: boolean;
   currentPage: string | number;
 }) {
+  console.log({ currentPage });
   const readonlySP = useSearchParams();
-  const sp = new URLSearchParams(readonlySP);
-  if (hasPrevPage && prevPage != null) sp.set("page", prevPage.toString());
-  if (hasNextPage && nextPage != null) sp.set("page", nextPage.toString());
+
+  const setLinkWithPage = (page: number) => {
+    const sp = new URLSearchParams(readonlySP);
+    sp.set("page", page.toString());
+    return `/${locale}/products?${sp.toString()}`;
+  };
+
   return (
-    <nav className="flex gap-2 justify-center" aria-labelledby="pagination">
+    <nav className="flex justify-center" aria-labelledby="pagination">
       <h2 className="sr-only" id="pagination">
         Pagination
       </h2>
-      {hasPrevPage && prevPage != null ? (
-        <Link href={`/${locale}/products?${sp.toString()}`}>Prev</Link>
-      ) : (
-        <button disabled className="text-gray-400">
-          Prev
-        </button>
-      )}
-      <input
-        className="w-8 text-center rounded ring ring-gray-300"
-        disabled
-        name="current_page"
-        aria-current="page"
-        value={currentPage}
-      />
-      {hasNextPage && nextPage != null ? (
-        <Link href={`/${locale}/products?${sp.toString()}`}>Next</Link>
-      ) : (
-        <button disabled className="text-gray-400">
-          Next
-        </button>
-      )}
+
+      <ul className="flex gap-2">
+        <li>
+          <Link
+            className={cn(
+              "px-2 py-1 text-center rounded ring ring-gray-300 hover:bg-gray-200",
+              { "bg-gray-300": currentPage === "1" },
+            )}
+            href={setLinkWithPage(1)}
+            aria-disabled={
+              currentPage !== "1" ? (hasPrevPage ? "false" : "true") : "false"
+            }
+            aria-current={currentPage === "1" ? "page" : false}
+          >
+            1
+          </Link>
+        </li>
+        <li>
+          <Link
+            href={setLinkWithPage(2)}
+            aria-disabled={
+              currentPage !== "2" ? (hasNextPage ? "false" : "true") : "false"
+            }
+            className={cn(
+              "px-2 py-1 text-center rounded ring ring-gray-300 hover:bg-gray-200 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none",
+              { "bg-gray-300": currentPage === "2" },
+            )}
+            aria-current={currentPage === "2" ? "page" : false}
+          >
+            2
+          </Link>
+        </li>
+      </ul>
     </nav>
   );
 }

@@ -48,6 +48,7 @@ export async function GET(req: NextRequest) {
         totalPage,
         page,
         size,
+        itemPerPage: parseInt(sp.itemPerPage),
         nextPage: hasNextPage ? page + 1 : null,
         prevPage: hasPrevPage ? page - 1 : null,
         hasNextPage,

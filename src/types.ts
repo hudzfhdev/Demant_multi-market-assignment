@@ -1,3 +1,5 @@
+type LooseStringType<T> = T | (string & {});
+
 export type Product = {
   id: string;
   slug: string;
@@ -23,7 +25,10 @@ type APIResponse<T> = {
 
 export type APIErrorResponse = {
   data: null;
-  error: { type: "NOT_FOUND" | "INTERNAL"; message: string };
+  error: {
+    type: LooseStringType<"NOT_FOUND" | "INTERNAL">;
+    message: string;
+  };
 };
 
 export type GetProductsResponse = APIResponse<{
@@ -36,6 +41,7 @@ export type GetProductsResponse = APIResponse<{
     prevPage: null | number;
     hasNextPage: boolean;
     hasPrevPage: boolean;
+    itemPerPage: number;
   };
 }>;
 
