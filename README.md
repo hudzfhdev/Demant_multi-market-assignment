@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
-
-First, run the development server:
-
+# Take Home Assignment - Multi Market Commerce
+## How to run the app
+- Make sure to clone this git repo
+- Proceeds to run these following scripts
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev # for development
+npm run test # for run tests
+npm run build # bundle the app
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Caching strategy in Products page
+- Enable `cacheComponent` feature in the latest Nextjs for more granular caching, this allows me to cache the function that responsible with fetching products list (function-level)
+- Reason I chose this strategy because most of the cases, caching the data layer itself is more than enough and also it is more consistent and predictable.
+- In this case, I chose to revalidate the cache after 3 hours since the data itself not changing at all. So setting the revalidate time in very long hours interval should get the job done.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Auditing Production Build
+- I made sure to bundle the app first by running `pnpm run build`
+- I am measuring the product list before and after filter is applied to the list.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+#### Before applying filter
+<img width="377" height="518" alt="Screenshot 2026-12-13 230835" src="https://github.com/user-attachments/assets/695b8602-f63b-4bef-ab78-6fbc98db1fff" />
 
-## Learn More
+<img width="383" height="256" alt="Screenshot 2026-12-13 230847" src="https://github.com/user-attachments/assets/dff85cf3-05b8-42e2-b6ab-9c426b46baed" />
 
-To learn more about Next.js, take a look at the following resources:
+#### After filter applied
+<img width="379" height="508" alt="Screenshot 2026-12-13 230917" src="https://github.com/user-attachments/assets/7fe53256-1086-4f50-bcb8-6c89c2a44ebb" />
+<img width="380" height="257" alt="Screenshot 2026-12-13 230928" src="https://github.com/user-attachments/assets/63a2b794-b8c8-4a9f-995a-157b090272fb" />
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## My takes on this assignment (OPTIONAL TO READ :D)
+- I had fun working on this assignment, I'm fairly new to NextJS, I hope the reviewers are not too harsh with my codebase :D
+- I actually learn few web fundamental concepts especially the web accessibilities and also SEO strategy that are new to me :D thank you for the opportunities.
