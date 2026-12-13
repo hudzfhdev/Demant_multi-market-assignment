@@ -1,4 +1,4 @@
-import { Product } from "@/types";
+import { Product } from "@/lib/types";
 import { faker } from "@faker-js/faker";
 import { writeFile } from "fs/promises";
 

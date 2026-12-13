@@ -1,16 +1,16 @@
 import { productsMockData } from "@/mock/products";
-import { sleep } from "@/utils";
+import { sleep } from "@/lib/utils";
 import { NextRequest, NextResponse } from "next/server";
 
 const encoder = new TextEncoder();
 
-async function* makeIterator(
-  chunks: string[],
-  mapChunk: (value: string) => unknown,
+async function* makeIterator<T extends any[]>(
+  chunks: T,
+  mapChunk: (value: T[number], index: number, array: T) => unknown,
 ) {
   for (const index in chunks) {
     const chunk = chunks[+index];
-    yield mapChunk(chunk);
+    yield mapChunk(chunk, +index, chunks);
     if (+index < chunks.length - 1) await sleep(50);
   }
 }
@@ -44,8 +44,8 @@ export async function POST(req: NextRequest) {
 
   let iterator: AsyncGenerator;
   if (/en-MY|ms-MY/i.test(meta.locale)) {
-    iterator = makeIterator(product.summary.split(" "), (value) =>
-      encoder.encode(value + " "),
+    iterator = makeIterator(product.summary.split(" "), (value, index, arr) =>
+      encoder.encode(index < arr.length - 1 ? value + " " : value),
     );
   } else if (meta.locale === "zh-MY") {
     iterator = makeIterator(product.summary.split(""), (value) =>

@@ -1,6 +1,6 @@
 "use client";
 
-import { GetProductCategories } from "@/types";
+import { GetProductCategories } from "@/lib/types";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, use, useState } from "react";
 

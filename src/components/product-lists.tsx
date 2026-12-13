@@ -1,12 +1,12 @@
 "use client";
 
-import { Product } from "@/types";
+import { Product } from "@/lib/types";
 import { EyeIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Chip } from "./chip";
-import { formatPrice } from "@/utils";
+import { formatPrice } from "@/lib/utils";
 import { cn } from "cn";
 
 export function ProductList({ products }: { products: Product[] }) {

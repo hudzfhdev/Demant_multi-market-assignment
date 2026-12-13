@@ -1,4 +1,4 @@
-import { getProductBySlug } from "@/api";
+import { getProductBySlug } from "@/lib/api";
 import { ProductDetails } from "@/components/product-details";
 import { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";

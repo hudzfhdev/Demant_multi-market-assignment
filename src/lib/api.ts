@@ -2,7 +2,7 @@ import {
   GetProductBySlugResponse,
   GetProductCategories,
   GetProductsResponse,
-} from "./types";
+} from "../lib/types";
 
 export const BASE_API_URL = `http://localhost:3000/api`;
 

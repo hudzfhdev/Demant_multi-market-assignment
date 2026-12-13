@@ -1,11 +1,11 @@
-import { BASE_API_URL } from "@/api";
+import { BASE_API_URL } from "@/lib/api";
 import {
   ProductList,
   SimpleProductPagination,
 } from "@/components/product-lists";
 import { SelectCategories } from "@/components/select-categories";
-import { SUPPORTED_LOCALES_SET } from "@/constant";
-import { GetProductCategories, GetProductsResponse } from "@/types";
+import { SUPPORTED_LOCALES_SET } from "@/lib/constant";
+import { GetProductCategories, GetProductsResponse } from "@/lib/types";
 import { Instant } from "next";
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";

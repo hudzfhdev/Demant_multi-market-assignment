@@ -1,8 +1,8 @@
 "use client";
 
-import { BASE_API_URL } from "@/api";
-import { APIErrorResponse, Product } from "@/types";
-import { formatPrice } from "@/utils";
+import { BASE_API_URL } from "@/lib/api";
+import { APIErrorResponse, Product } from "@/lib/types";
+import { formatPrice } from "@/lib/utils";
 import { cn } from "cn";
 import { ArrowLeft, AstroidIcon, BanIcon, RotateCcwIcon } from "lucide-react";
 import Image from "next/image";
@@ -160,7 +160,7 @@ function Summarize({ slug, locale }: { locale: string; slug: string }) {
             {err}
           </code>
         ) : (
-          <p>{summary}</p>
+          <p data-testid="summary">{summary}</p>
         )}
       </div>
     </div>

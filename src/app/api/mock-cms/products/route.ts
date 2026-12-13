@@ -1,4 +1,4 @@
-import { SUPPORTED_LOCALES } from "@/constant";
+import { SUPPORTED_LOCALES } from "@/lib/constant";
 import { productsMockData } from "@/mock/products";
 import { NextRequest } from "next/server";
 
