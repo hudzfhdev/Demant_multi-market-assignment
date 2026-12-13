@@ -19,15 +19,27 @@ export async function GET(
       { data: null, error: { message: "Unsupported language" } },
       { status: 404 },
     );
-  const product = productsMockData[locale].find((d) => d.slug === params.slug);
+  const product = productsMockData[
+    locale as keyof typeof productsMockData
+  ].find((d) => d.slug === params.slug);
   if (!product) {
     return Response.json({
       data: null,
       error: "cannot find product",
     });
   }
-  return Response.json({
-    data: product,
-    error: null,
-  });
+
+  const headers = new Headers();
+  headers.set(
+    "Accept-Language",
+    `${locale}, en-MY;q=0.9, ms-MY;q=0.8, zh-MY;q=0.7`,
+  );
+
+  return Response.json(
+    {
+      data: product,
+      error: null,
+    },
+    { headers },
+  );
 }

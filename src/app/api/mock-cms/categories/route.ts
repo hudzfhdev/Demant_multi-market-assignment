@@ -21,9 +21,21 @@ export const GET = async (
     );
   }
   const categories = new Set<string>();
-  for (const { category } of productsMockData[searchparams.locale]) {
+  for (const { category } of productsMockData[
+    searchparams.locale as keyof typeof productsMockData
+  ]) {
     if (categories.has(category)) continue;
     categories.add(category);
   }
-  return NextResponse.json({ data: Array.from(categories), error: null });
+
+  const headers = new Headers();
+  headers.set(
+    "Accept-Language",
+    `${searchparams.locale}, en-MY;q=0.9, ms-MY;q=0.8, zh-MY;q=0.7`,
+  );
+
+  return NextResponse.json(
+    { data: Array.from(categories), error: null },
+    { headers: headers },
+  );
 };

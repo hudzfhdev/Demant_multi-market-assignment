@@ -2,9 +2,10 @@ import { BASE_API_URL } from "@/lib/api";
 import { ProductDetails } from "@/components/product-details";
 import { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { GetProductBySlugResponse } from "@/lib/types";
 import { SUPPORTED_LOCALES_SET } from "@/lib/constant";
+import { Product, WithContext } from "schema-dts";
 
 export const instant = false;
 
@@ -56,10 +57,35 @@ export default async function ProductDetailPage({
   const result = await getProductBySlug({ slug, searchParams: { locale } });
   if (!result.data) notFound();
 
+  const JSON_LD: WithContext<Product> = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: result.data.name,
+    image: {
+      "@type": "ImageObject",
+      image: result.data.image.url,
+    },
+    description: result.data.summary,
+    category: result.data.category,
+    offers: {
+      "@type": "Offer",
+      price: result.data.price,
+      priceCurrency: result.data.currency,
+    },
+  };
+
   return (
-    <Suspense fallback={<div>loading product...</div>}>
-      <ProductDetails product={result.data} />
-    </Suspense>
+    <Fragment>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c"),
+        }}
+      />
+      <Suspense fallback={<div>loading product...</div>}>
+        <ProductDetails product={result.data} slug={slug} locale={locale} />
+      </Suspense>
+    </Fragment>
   );
 }
 

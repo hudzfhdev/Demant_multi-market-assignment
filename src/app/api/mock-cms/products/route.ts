@@ -41,21 +41,30 @@ export async function GET(req: NextRequest) {
   const hasNextPage = page < totalPage;
   const hasPrevPage = page > 1;
 
-  return Response.json({
-    data: {
-      products: res,
-      pagination: {
-        totalPage,
-        page,
-        size,
-        itemPerPage: parseInt(sp.itemPerPage),
-        nextPage: hasNextPage ? page + 1 : null,
-        prevPage: hasPrevPage ? page - 1 : null,
-        hasNextPage,
-        hasPrevPage,
+  const headers = new Headers();
+  headers.set(
+    "Accept-Language",
+    `${sp.locale}, en-MY;q=0.9, ms-MY;q=0.8, zh-MY;q=0.7`,
+  );
+
+  return Response.json(
+    {
+      data: {
+        products: res,
+        pagination: {
+          totalPage,
+          page,
+          size,
+          itemPerPage: parseInt(sp.itemPerPage),
+          nextPage: hasNextPage ? page + 1 : null,
+          prevPage: hasPrevPage ? page - 1 : null,
+          hasNextPage,
+          hasPrevPage,
+        },
       },
+      error: null,
+      meta: { total: res.length },
     },
-    error: null,
-    meta: { total: res.length },
-  });
+    { headers },
+  );
 }
