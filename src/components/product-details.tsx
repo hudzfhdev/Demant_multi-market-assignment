@@ -24,7 +24,10 @@ export function ProductDetails({ product }: { product: Product }) {
       <Link className="flex items-center gap-1.5" href={`/${locale}/products`}>
         <ArrowLeft className="size-4" /> Back to list
       </Link>
-      <div className="border border-dashed border-gray-600 p-4 rounded-md mt-2">
+      <div
+        className="border border-dashed border-gray-600 p-4 rounded-md mt-2"
+        itemType="https://schema.org/Product"
+      >
         <div className="flex gap-4">
           <Image
             loading="eager"
@@ -33,16 +36,23 @@ export function ProductDetails({ product }: { product: Product }) {
             width={width}
             height={height}
             style={{ width, height }}
+            itemProp="image"
           />
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-semibold">{product.name}</h1>
-              <Chip title={`Category: ${product.category}`}>
+              <h1 className="text-2xl font-semibold" itemProp="name">
+                {product.name}
+              </h1>
+              <Chip title={`Category: ${product.category}`} itemProp="category">
                 {product.category}
               </Chip>
             </div>
-            <code className="text-lg text-mauve-500">
-              {formatPrice(parseFloat(price))}
+            <code
+              className="text-lg text-mauve-500"
+              itemScope
+              itemType="https://schema.org/Offer"
+            >
+              <span itemProp="price">{formatPrice(parseFloat(price))}</span>
             </code>
             <Summarize slug={slug as string} locale={locale as string} />
           </div>
