@@ -69,5 +69,7 @@ test("summary should only contains text.", async ({ page }) => {
   let containsHTMLTags = false;
   if (htmlTagsRegex.test(inner)) containsHTMLTags = true;
 
-  expect(containsHTMLTags).toBe(false);
+  expect(containsHTMLTags, {
+    message: "summary are not allowed to have html tags.",
+  }).toBe(false);
 });
