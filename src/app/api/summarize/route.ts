@@ -11,7 +11,7 @@ async function* makeIterator<T extends any[]>(
   for (const index in chunks) {
     const chunk = chunks[+index];
     yield mapChunk(chunk, +index, chunks);
-    if (+index < chunks.length - 1) await sleep(50);
+    if (+index < chunks.length - 1) await sleep(150);
   }
 }
 

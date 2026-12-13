@@ -9,7 +9,7 @@ export default async function ProductsLayout({
       <div className="p-4 flex justify-center items-center gap-3 border border-gray-300">
         <ShoppingBagIcon />
         <h1 className="text-2xl font-bold">Multi Market Product</h1>
-        <ChangeLanguage />
+        {/* <ChangeLanguage /> */}
       </div>
       <div className="grid place-items-center">{children}</div>
     </div>

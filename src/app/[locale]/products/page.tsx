@@ -31,7 +31,7 @@ export default async function Page(props: PageProps<"/[locale]/products">) {
       size: 30,
     },
   });
-  const categories = getProductCategories({ searchParams: { locale } });
+  const deferCategories = getProductCategories({ searchParams: { locale } });
 
   const { hasNextPage, hasPrevPage, nextPage, prevPage } =
     result.data.pagination;
@@ -43,7 +43,7 @@ export default async function Page(props: PageProps<"/[locale]/products">) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex justify-between items-center">
-        <SelectCategories deferData={categories} />
+        <SelectCategories deferData={deferCategories} />
         <div className="flex items-center gap-1" aria-live="polite">
           <code className="text-gray-700 text-sm">Page {page}</code>
           <hr className="rotate-90 w-4 text-gray-400" aria-hidden="true" />
@@ -77,7 +77,7 @@ export async function getProducts({
   const sp = new URLSearchParams(searchParams);
   const res = await fetch(`${BASE_API_URL}/mock-cms/products?${sp.toString()}`);
   if (!res.ok) {
-    throw new Error("something went wrong on the server.");
+    throw new Error(res.status + ": " + "something went wrong on the server.");
   }
   return await res.json();
 }

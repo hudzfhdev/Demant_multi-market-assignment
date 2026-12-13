@@ -126,7 +126,7 @@ function Summarize({ slug, locale }: { locale: string; slug: string }) {
           {streamStatus === "error.aborted" ? (
             <>
               <RotateCcwIcon className="size-3" />
-              Try Again
+              <span>Try Again</span>
             </>
           ) : (
             <>
@@ -135,7 +135,9 @@ function Summarize({ slug, locale }: { locale: string; slug: string }) {
                   "animate-spin": isStreaming,
                 })}
               />
-              {isStreaming ? "Summarizing..." : "Summarize Product"}
+              <span>
+                {isStreaming ? "Summarizing..." : "Summarize Product"}
+              </span>
             </>
           )}
         </button>
@@ -156,7 +158,10 @@ function Summarize({ slug, locale }: { locale: string; slug: string }) {
       </div>
       <div className="w-full mt-1">
         {streamStatus.includes("error") ? (
-          <code className="block size-full bg-red-100 ring ring-red-500 text-center text-sm p-2">
+          <code
+            role="alert"
+            className="block size-full bg-red-100 ring ring-red-500 text-center text-sm p-2"
+          >
             {err}
           </code>
         ) : (

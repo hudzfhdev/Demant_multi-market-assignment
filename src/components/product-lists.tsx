@@ -63,7 +63,6 @@ export function SimpleProductPagination({
   hasNextPage: boolean;
   currentPage: string | number;
 }) {
-  console.log({ currentPage });
   const readonlySP = useSearchParams();
 
   const setLinkWithPage = (page: number) => {
