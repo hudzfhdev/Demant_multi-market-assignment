@@ -10,6 +10,7 @@ import { Instant } from "next";
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LoaderCircleIcon } from "lucide-react";
 
 export const instant: Instant = false;
 
@@ -43,7 +44,16 @@ export default async function Page(props: PageProps<"/[locale]/products">) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex justify-between items-center">
-        <SelectCategories deferData={deferCategories} />
+        <Suspense
+          fallback={
+            <div className="flex items-center gap-1.5">
+              <span>Load categories...</span>
+              <LoaderCircleIcon className="animate-spin size-5" />
+            </div>
+          }
+        >
+          <SelectCategories deferData={deferCategories} />
+        </Suspense>
         <div className="flex items-center gap-1" aria-live="polite">
           <code className="text-gray-700 text-sm">Page {page}</code>
           <hr className="rotate-90 w-4 text-gray-400" aria-hidden="true" />
